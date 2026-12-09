@@ -200,12 +200,16 @@ class SpreadsheetSupport extends OfficeSupport
         $document = new Spreadsheet();
         $sheet = $document->setActiveSheetIndex(0);
         $pages = [];
+
         if (!isset($request["pages"])) {
             $pages[] = $request;
         } else {
             $pages = $request["pages"];
         }
-        foreach ($pages as $page) {
+        
+        $charts = $page['charts'] ?? null;
+
+        foreach ($pages as $i => $page) {
 
             if (isset($page["head"])) {
                 $head = $page["head"];
@@ -227,7 +231,7 @@ class SpreadsheetSupport extends OfficeSupport
                 $charts = $page['charts'];
             }
 
-            if (isset($request["pages"])) {
+            if (isset($request["pages"]) && $i > 0) {
                 $sheet = $document->createSheet();
             }
 
@@ -243,18 +247,19 @@ class SpreadsheetSupport extends OfficeSupport
             foreach ($head as $item) {
                 if (is_array($item)) {
                     $sheet->setCellValue([$startLine, $columnPosition], $item['value']);
-                    if (isset($item['style']['code'])) {
+                    if (!empty($item['style']['code'])) {
                         $sheet->getStyle([$startLine, $columnPosition])->getNumberFormat()->setFormatCode($item['style']['code']);
                     }
                     if (isset($item['style']['auto-size'])) {
                         if ($item['style']['auto-size']) {
-                            $sheet->getColumnDimensionByColumn($startLine)->setAutoSize($item['style']['auto-size']);
+                            $sheet->getColumnDimensionByColumn($startLine)->setAutoSize(true); // может вызывать ошибки и улетать в timeout
                         } else {
-                            $sheet->getColumnDimensionByColumn($startLine)->setAutoSize($item['style']['auto-size']);
-                            $sheet->getColumnDimensionByColumn($startLine)->setWidth(50);
+
+                            $sheet->getColumnDimensionByColumn($startLine)->setAutoSize(false);
+                            $sheet->getColumnDimensionByColumn($startLine)->setWidth($item['style']['width-col'] ?? 50);
                         }
                     }
-                    if (isset($item['style'])) {
+                    if (!empty($item['style'])) {
                         $sheet->getStyle([$startLine, $columnPosition])->applyFromArray($item['style']);
                     }
                 } else {
@@ -269,11 +274,15 @@ class SpreadsheetSupport extends OfficeSupport
                 foreach ($line as $item) {
                     if (is_array($item)) {
                         $sheet->setCellValue([$startLine, $columnPosition], $item['value']);
-                        $sheet->getStyle([$startLine, $columnPosition])->applyFromArray($item['style']);
-                        if (isset($item['style']['code'])) {
+
+                        if (!empty($item['style'])) {
+                            $sheet->getStyle([$startLine, $columnPosition])->applyFromArray($item['style']);
+                        }
+
+                        if (!empty($item['style']['code'])) {
                             $sheet->getStyle([$startLine, $columnPosition])->getNumberFormat()->setFormatCode($item['style']['code']);
                         }
-                        if (isset($item['style']['auto-size'])) $sheet->getStyle([$startLine, $columnPosition])->getAlignment()->setWrapText(true);
+                        if (!empty($item['style']['auto-size'])) $sheet->getStyle([$startLine, $columnPosition])->getAlignment()->setWrapText(true);
                     } else {
                         $sheet->setCellValue([$startLine, $columnPosition], $item);
                     }
@@ -281,7 +290,7 @@ class SpreadsheetSupport extends OfficeSupport
                 }
             }
 
-            if (isset($charts)) {
+            if (!empty($charts)) {
                 foreach ($charts as $chart) {
                     $sheet->addChart($chart);
                 }
@@ -324,6 +333,7 @@ class SpreadsheetSupport extends OfficeSupport
 
         $objWriter = IOFactory::createWriter($document, 'Xlsx');
         $objWriter->setIncludeCharts(true);
+        $objWriter->setPreCalculateFormulas(false); // Отключаем расчёт формул, ибо может в timeout вылезти. При открытии файла excel пользователем, должно само расчитаться
         $objWriter->save($file);
         return $file;
     }
