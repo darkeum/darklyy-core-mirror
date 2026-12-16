@@ -107,8 +107,13 @@ class FileUploadConfiguration
         $maxNameLength =  config('livewire.temporary_file_upload.max_file_name') ?? 200;
 
         $nameRule = function ($attribute, $value, $fail) use ($maxNameLength) {
+            $originalName = $value->getClientOriginalName();
             if (strlen($value->getClientOriginalName()) > $maxNameLength) {
                 $fail("Имя файла не должно превышать {$maxNameLength} символов.");
+            }
+
+            if (str_contains($originalName, '%')) {
+                $fail('Имя файла не должно содержать знак процента (%).');
             }
         };
 
