@@ -28,38 +28,6 @@ class ThemeMiddleware
      * @param  string|null  $parentTheme
      * @return mixed
      */
-    //public function handle(Request $request, Closure $next, string $theme, string $parentTheme = null): mixed
-    //{
-    //    if ($theme == 'auto') {
-    //        $theme = config('theme.active');
-    //    }
-    //
-    //    if (!$parentTheme) {
-    //        $parentTheme = config('theme.parent');
-    //    }
-    //
-    //    View::composer('*', function ($view) use ($theme) {
-    //
-    //        $name = $view->getName();
-    //
-    //        // Проверяем, содержит ли namespace уже название темы
-    //        if (str_contains($name, "::{$theme}")) {
-    //            return;
-    //        }
-    //
-    //        $name = str_replace('::', "::{$theme}.", $name);
-    //
-    //        if (View::exists($name)) {
-    //            $view->setPath(
-    //                View::make($name)->getPath()
-    //            );
-    //            //Log::info('View Composer обработал: ' . $name);
-    //        }
-    //    });
-    //
-    //    Theme::set($theme, $parentTheme);
-    //    return $next($request);
-    //}
     public function handle(Request $request, Closure $next, string $theme, string $parentTheme = null): mixed
     {
         if ($theme == 'auto') {
