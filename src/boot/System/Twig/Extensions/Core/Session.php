@@ -11,7 +11,7 @@
 
 namespace Boot\System\Twig\Extensions\Core;
 
-use Illuminate\Session\Store;
+use Illuminate\Contracts\Session\Session as SessionContract;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
 
@@ -28,9 +28,9 @@ class Session extends AbstractExtension
     /**
      * Create a new session extension
      *
-     * @param \Illuminate\Session\Store
+     * @param \Illuminate\Contracts\Session\Session
      */
-    public function __construct(Store $session)
+    public function __construct(SessionContract $session)
     {
         $this->session = $session;
     }
