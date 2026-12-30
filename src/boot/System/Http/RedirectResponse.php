@@ -3,7 +3,7 @@
 namespace Boot\System\Http;
 
 use Illuminate\Contracts\Support\MessageProvider;
-use Boot\System\Session\Store as SessionStore;
+use Illuminate\Session\Store as SessionStore;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\ForwardsCalls;

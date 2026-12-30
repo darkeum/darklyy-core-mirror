@@ -11,7 +11,7 @@
 
 namespace Boot\System\Twig\Extensions\Core;
 
-use Boot\System\Session\Store;
+use Illuminate\Session\Store;
 use Twig\TwigFunction;
 use Twig\Extension\AbstractExtension;
 

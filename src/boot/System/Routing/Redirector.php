@@ -5,7 +5,7 @@ namespace Boot\System\Routing;
 use Boot\System\Routing\UrlGenerator;
 use Boot\System\Http\RedirectResponse;
 use Illuminate\Support\Traits\Macroable;
-use Boot\System\Session\Store as SessionStore;
+use Illuminate\Session\Store as SessionStore;
 
 class Redirector
 {
